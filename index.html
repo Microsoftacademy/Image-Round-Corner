@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Image Corner Rounder</title>
+    <style>
+        /* --- PRO LEVEL CSS START --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            transition: all 0.3s ease;
+        }
+
+        /* Left Side: Controls */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Upload Area */
+        .upload-box {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            background: #fafafa;
+        }
+
+        .upload-box:hover, .upload-box.dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .upload-box input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Range Slider */
+        .range-group {
+            margin-top: 10px;
+        }
+
+        .range-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            margin-top: auto;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: var(--border);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Right Side: Preview */
+        .preview-area {
+            background-color: #eeeeee;
+            /* Checkered pattern for transparency */
+            background-image: 
+                linear-gradient(45deg, #e0e0e0 25%, transparent 25%), 
+                linear-gradient(-45deg, #e0e0e0 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #e0e0e0 75%), 
+                linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            min-height: 350px;
+            border: 1px solid var(--border);
+        }
+
+        #canvasPreview {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .placeholder-text {
+            color: var(--text-muted);
+            font-weight: 500;
+            position: absolute;
+            pointer-events: none;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 25px;
+                gap: 30px;
+            }
+            
+            .preview-area {
+                min-height: 250px;
+                order: -1; /* Preview on top in mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Controls Section -->
+        <div class="controls">
+            <div>
+                <h1>Corner Rounder AI</h1>
+                <p class="subtitle">Make your images professional with smooth rounded corners.</p>
+                
+                <div class="upload-box" id="dropZone">
+                    <span class="upload-icon">📂</span>
+                    <strong>Click or Drag Image Here</strong>
+                    <p style="font-size: 12px; color: #94a3b8; margin-top: 5px;">Supports JPG, PNG, WEBP</p>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+
+                <div class="range-group">
+                    <div class="range-header">
+                        <span>Radius</span>
+                        <span id="radiusValue">0px</span>
+                    </div>
+                    <input type="range" id="radiusInput" min="0" max="500" value="0" disabled>
+                </div>
+            </div>
+
+            <button id="downloadBtn" class="btn" disabled>
+                <span>Download Image</span>
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            </button>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-area">
+            <span class="placeholder-text" id="placeholder">No Image Selected</span>
+            <canvas id="canvasPreview"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+        const imageInput = document.getElementById('imageInput');
+        const radiusInput = document.getElementById('radiusInput');
+        const radiusValue = document.getElementById('radiusValue');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const canvas = document.getElementById('canvasPreview');
+        const ctx = canvas.getContext('2d');
+        const placeholder = document.getElementById('placeholder');
+        const dropZone = document.getElementById('dropZone');
+
+        let originalImage = new Image();
+        let fileName = 'rounded-image.png';
+
+        // 1. Image Upload Handler
+        imageInput.addEventListener('change', function(e) {
+            handleFile(e.target.files[0]);
+        });
+
+        // Drag and Drop Effects
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+            
+            // Set filename for download
+            const nameParts = file.name.split('.');
+            nameParts.pop();
+            fileName = nameParts.join('.') + '-rounded.png';
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                originalImage = new Image();
+                originalImage.onload = function() {
+                    initCanvas();
+                    enableControls();
+                }
+                originalImage.src = event.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // 2. Initialize Canvas & UI
+        function enableControls() {
+            radiusInput.disabled = false;
+            downloadBtn.disabled = false;
+            placeholder.style.display = 'none';
+            // Set slider max based on image size (smart logic)
+            const minDimension = Math.min(originalImage.width, originalImage.height);
+            radiusInput.max = minDimension / 2;
+            radiusInput.value = minDimension / 10; // Default 10% roundness
+            updateRadius();
+        }
+
+        function initCanvas() {
+            // Set canvas size to match original image
+            canvas.width = originalImage.width;
+            canvas.height = originalImage.height;
+            draw();
+        }
+
+        // 3. Update Radius Logic
+        radiusInput.addEventListener('input', updateRadius);
+
+        function updateRadius() {
+            const val = radiusInput.value;
+            radiusValue.innerText = val + 'px';
+            draw();
+        }
+
+        // 4. Drawing Logic (The Core)
+        function draw() {
+            const radius = parseInt(radiusInput.value);
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, w, h);
+            
+            // Create Path for Rounded Rectangle
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(w - radius, 0);
+            ctx.quadraticCurveTo(w, 0, w, radius);
+            ctx.lineTo(w, h - radius);
+            ctx.quadraticCurveTo(w, h, w - radius, h);
+            ctx.lineTo(radius, h);
+            ctx.quadraticCurveTo(0, h, 0, h - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+
+            // Clip the canvas to this path
+            ctx.save();
+            ctx.clip();
+            
+            // Draw image inside the clipped area
+            ctx.drawImage(originalImage, 0, 0, w, h);
+            
+            // Restore context
+            ctx.restore();
+        }
+
+        // 5. Download Function
+        function downloadImage() {
+            if (downloadBtn.disabled) return;
+            
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = canvas.toDataURL('image/png'); // Ensure PNG for transparency
+            link.click();
+        }
+
+        downloadBtn.addEventListener('click', downloadImage);
+
+        // 6. Global Enter Key Support
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevent default form submits
+                if (!downloadBtn.disabled) {
+                    // Trigger download animation/action
+                    downloadBtn.click();
+                    
+                    // Button visual feedback
+                    downloadBtn.style.transform = "scale(0.95)";
+                    setTimeout(() => downloadBtn.style.transform = "scale(1)", 100);
+                } else {
+                    // If no image, trigger upload click
+                    imageInput.click();
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
